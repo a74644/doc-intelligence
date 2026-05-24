@@ -1,0 +1,99 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    // ── Build ──────────────────────────────────────────────────────────────────
+    // type "shell" so it inherits the PATH set in settings.json
+    // (dotnet is at /usr/local/share/dotnet which is not on the default macOS PATH)
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "dotnet build ${workspaceFolder}/DocIntelligence.sln --configuration Debug",
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      }
+    },
+
+    // ── Watch (hot-reload) ─────────────────────────────────────────────────────
+    {
+      "label": "watch",
+      "type": "shell",
+      "command": "dotnet watch --project ${workspaceFolder}/src/DocIntelligence.API/DocIntelligence.API.csproj",
+      "problemMatcher": "$msCompile",
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+
+    // ── Tests ──────────────────────────────────────────────────────────────────
+    {
+      "label": "test",
+      "type": "shell",
+      "command": "dotnet test ${workspaceFolder}/DocIntelligence.sln --logger console;verbosity=normal",
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+
+    // ── Docker: start infrastructure only (SQL Server + Qdrant) ───────────────
+    {
+      "label": "docker: start infra",
+      "type": "shell",
+      "command": "docker compose up -d sqlserver qdrant",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+
+    // ── Docker: start everything (full stack including the API container) ──────
+    {
+      "label": "docker: start all",
+      "type": "shell",
+      "command": "docker compose up -d",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+
+    // ── Docker: stop and remove containers ─────────────────────────────────────
+    {
+      "label": "docker: stop",
+      "type": "shell",
+      "command": "docker compose down",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+
+    // ── EF Core: apply migrations ──────────────────────────────────────────────
+    {
+      "label": "ef: update database",
+      "type": "shell",
+      "command": "dotnet ef database update --project src/DocIntelligence.Infrastructure --startup-project src/DocIntelligence.API",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    }
+  ]
+}

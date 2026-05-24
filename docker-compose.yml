@@ -1,0 +1,62 @@
+version: '3.9'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/DocIntelligence.API/Dockerfile
+    ports:
+      - "5001:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=DocIntelligence;User Id=sa;Password=YourStrong!Password;TrustServerCertificate=True;
+      - OpenRouter__ApiKey=${OPENROUTER_API_KEY}
+      - OpenRouter__ChatModel=${OPENROUTER_CHAT_MODEL:-nvidia/nemotron-3-super-120b-a12b:free}
+      - HuggingFace__ApiKey=${HUGGINGFACE_API_KEY}
+      - HuggingFace__EmbeddingModel=${HUGGINGFACE_EMBEDDING_MODEL:-sentence-transformers/all-MiniLM-L6-v2}
+      - Qdrant__Host=qdrant
+      - Qdrant__Port=6334
+      - Qdrant__MinScore=0.15
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    networks:
+      - doc-net
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=YourStrong!Password
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "YourStrong!Password" -Q "SELECT 1" -C
+      interval: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      - doc-net
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"   # HTTP REST
+      - "6334:6334"   # gRPC (used by .NET SDK)
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - doc-net
+
+volumes:
+  sqlserver_data:
+  qdrant_data:
+
+networks:
+  doc-net:
+    driver: bridge

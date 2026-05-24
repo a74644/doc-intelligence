@@ -1,0 +1,44 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    // ── F5: Debug the API (runs `build` first, opens Swagger in browser) ───────
+    {
+      "name": "▶ DocIntelligence API (Debug)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/DocIntelligence.API/bin/Debug/net8.0/DocIntelligence.API.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/DocIntelligence.API",
+      "stopAtEntry": false,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5175"
+      },
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)",
+        "uriFormat": "%s/swagger"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/Views"
+      }
+    },
+
+    // ── Hot-reload (dotnet watch) — no debugger attached, faster feedback ──────
+    {
+      "name": "⚡ DocIntelligence API (Watch)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "watch",
+      "program": "${workspaceFolder}/src/DocIntelligence.API/bin/Debug/net8.0/DocIntelligence.API.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/DocIntelligence.API",
+      "stopAtEntry": false,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5175"
+      }
+    }
+  ]
+}
